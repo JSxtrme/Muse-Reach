@@ -25,6 +25,10 @@
 
 ---
 
+<p align="center">
+  <img src="assets/demo.gif" alt="muse-reach routing a threads search and a Flipkart search" width="880">
+</p>
+
 ## Why Muse Reach exists
 
 Muse already has web search, page reading, social search, and connectors. What it doesn't have is a single place that decides *which* of those to use for each site — and what to do when that site says no.

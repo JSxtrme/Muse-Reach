@@ -25,7 +25,7 @@ import shutil
 import subprocess
 import sys
 
-VERSION = "0.2.0"
+VERSION = "0.2.5"
 
 # channel -> {muse_first, fallback, login, status, actions}
 CHANNELS = {
@@ -312,7 +312,8 @@ def _chrome_launch_check():
     with 'Hatch WebGL domain policy is required for browser startup', which
     is why every opencli channel fails with 'browser closed'. A fail here
     does not mean Muse's own browser is broken - that runs through its own
-    harness, not a direct launch."""
+    harness, not a direct launch. It is a warning, not a hard failure:
+    the Muse-first routes doctor checks for do not need this browser."""
     label = "dedicated-browser launch (direct headless Chromium)"
     try:
         r = subprocess.run(
@@ -322,11 +323,11 @@ def _chrome_launch_check():
         ok = r.returncode == 0 and "<html" in r.stdout
         detail = "launched ok" if ok else (r.stderr.strip().splitlines()[-1]
                                            if r.stderr.strip() else "no output")
-        return {"check": label, "ok": ok, "path": "direct launch",
-                "detail": detail}
+        return {"check": label, "ok": ok, "severity": "warning",
+                "path": "direct launch", "detail": detail}
     except Exception as e:
-        return {"check": label, "ok": False, "path": "direct launch",
-                "detail": f"{type(e).__name__}: {e}"}
+        return {"check": label, "ok": False, "severity": "warning",
+                "path": "direct launch", "detail": f"{type(e).__name__}: {e}"}
 
 
 def cmd_doctor(args):
@@ -341,11 +342,11 @@ def cmd_doctor(args):
         _local_check("gh CLI", ["gh"]),
         _chrome_launch_check(),
     ]
-    ok = all(c["ok"] for c in checks)
+    ok = all(c["ok"] for c in checks if c.get("severity") != "warning")
     _out({
         "version": VERSION,
         "ok": ok,
-        "note": "Local checks only. Live channel status is in `channels`; a channel marked RATE_LIMITED must not be re-tested until its pause expires.",
+        "note": "Local checks only. Live channel status is in `channels`; a channel marked RATE_LIMITED must not be re-tested until its pause expires. The dedicated-browser launch is a warning only — it failing does not fail doctor, because the Muse-first routes do not need Agent Reach's browser.",
         "checks": checks,
         "stop_codes": STOP_CODES,
     }, as_json)

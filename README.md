@@ -39,7 +39,7 @@ Muse Reach is for the cases Muse's built-in tools struggle with on their own:
 - **Shopping, worldwide** — Amazon.in and Flipkart, which Agent Reach never covered at all, plus eBay, AliExpress, Etsy, Shopee, Temu and Mercado Libre. Muse Reach adds them all, through the shopping route that actually works, not through scraping that doesn't.
 - **Clean, structured answers** — GitHub repos and issues, stock quotes, job posts, returned as tidy results instead of raw HTML.
 
-### ✅ Before you start, good to know
+### Before you start, good to know
 
 - **Which agent?** Muse by Meta. The skill (`SKILL.md`) and the router (`muse-reach.py`) are written for it. The router is plain Python, so anyone can read it, but the routes assume Muse's tools.
 - **Does it touch your browser or accounts?** Only in the ways you approve. Logins happen in a browser window you control, never by Muse typing your password. It never reads your password store, and it never copies a login on its own.
@@ -196,7 +196,7 @@ A live price comes only from step 1 or 2. If neither runs, the answer is *"I cou
 - **Stop means stop.** On `RATE_LIMITED`, `PLATFORM_BLOCKED`, `NEED_LOGIN`, or `BUSY`, that channel stops. What was already found is still handed over, but there is no switching backends to dodge the block, no CAPTCHA bypass, no loop of retries, and no second browser opened to get around it. A rate limit comes with a pause — the pause is respected.
 - **Nothing personal in the repo.** No profiles, sessions, cookies, credentials, or keys are ever committed. See `.gitignore`.
 
-### 🗑️ Uninstall
+### Uninstall
 
 Say "uninstall Muse Reach". You'll be shown what will be removed — the skill, the router, and any per-site sessions — and nothing is deleted until you confirm. Your other files and your browser are untouched.
 

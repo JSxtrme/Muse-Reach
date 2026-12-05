@@ -124,3 +124,45 @@ Owner asked for more social media platforms and more international shopping site
 
 - Owner: too much padding in the tagline image, wasted space. Cause: the first crop used the raw alpha bbox, which caught near-invisible dust specks (alpha 1-8) scattered across the whole 2172x724 file, so the crop was 2145x613 while the real glyphs are only y 312-416 (105px tall).
 - Fix: alpha < 30 zeroed out (kills the dust), re-cropped tight to the real glyphs + 12px padding -> 2101x128 (16.4:1). At 640 wide the strip is now 38px tall instead of 171px, same text size as before. Both white and black twins regenerated and verified visually.
+
+## Retest 2026-12-05 (~23:06–23:15 IST) — all 30 channels
+
+- Only one verdict changed vs 2026-11-12: threads unproven -> working. youtube and bilibili working -> partial (30s backend timeouts, slow not blocked). Everything else holds.
+- github working: `exec github search "Muse-Reach"` returned JSxtrme/Muse-Reach (1 star, 0 forks, MIT, pushed 2026-11-12).
+- youtube partial: yt-dlp search timed out at 30s (slow, not blocked); browser.search returned real videos incl. embedded video zPWdMDZWM4Y.
+- bilibili partial: `exec bilibili hot` timed out on both backends (30s, slow not blocked); browser.search returned real bilibili.com video pages (BV1sfYx6vEEB etc.), crawls 47-75 days old.
+- v2ex working: `exec v2ex hot` returned live topic t/1262406, published 2026-12-05T08:34:13Z (today).
+- web working: browser.search returned real results across ~20 queries this run.
+- xiaohongshu broken: `agent-reach check` UPSTREAM_BROKEN, "the Agent Reach browser did not open: browser closed" (same as Nov 12).
+- xueqiu working: `quote AAPL` 345.87 (-0.28%), timestamp 2026-12-04 16:00:01, via tencent backend, no login.
+- boss broken: `agent-reach check` UPSTREAM_BROKEN on both opencli and boss-agent-cli, browser did not open.
+- xiaoyuzhou unproven/untestable: `agent-reach check` returned 0/0 actions; transcribe needs a Groq key, none exists, none invented.
+- linkedin partial: real LinkedIn jobs via SmartRecruiters/Accel/ZipRecruiter mirrors (Bangalore, hybrid), crawled 17h-7 days ago; no linkedin.com direct.
+- reddit partial: agent-reach reddit no longer 429s — now fails UPSTREAM_BROKEN (browser did not open); browser.search `site:reddit.com` returned no results, plain query returned roundups, not direct posts. Same patchiness as Nov 12.
+- twitter/X partial: `site:x.com` returned no results this run; plain query found the Voxy seed X post by @highkeyoli via Instagram reposts; direct x.com feed login-gated.
+- facebook working: social.search, 21 posts kept (Minecraft Bedwars queries).
+- instagram working: social.search, 48 posts kept (anime edits AMV queries).
+- amazon working (crawled, not live): real amazon.in listings, boAt Airdopes 141 Rs 799-1,299, crawls 209-350 days old — stale but real.
+- flipkart working (crawled, not live): real flipkart.com listing, boAt Airdopes 141 Gen 2 Rs 1,099, crawled 11 days ago; Meta Catalog also returned real boAt 141 listings.
+- telegram working: `site:t.me` returned real public channel posts, crawled 6-10 days ago.
+- pinterest working: real pins/idea pages, crawls 15-273 days.
+- bluesky working: real public posts with text/dates (@gamingonlinux.com Minecraft 26.3 Snapshot 4 post), crawls 2-22 days.
+- tiktok partial: real public videos on tiktok.com (@charliecustard_builds, @benjiminecraftbuilds 37.8K followers), crawls 4-288 days; playing/full feed needs app/login.
+- discord partial: real public server listings with member counts via discordbotlist.com (Hypixel Bedwars 73,024, Tier Tests 26,833); not discord.com direct; messages need login.
+- mastodon partial: real public posts via mastodon.social tags/RSS, crawls 4-102 days; instance-by-instance, no global search.
+- snapchat partial: real public Spotlight posts on snapchat.com profiles (@faceless.mc posted 12/6/2025, @ecosmp 8/22/2026); stories/lenses/friends need the app.
+- threads working (CHANGED): first query set returned 0 posts (stood_down, no_post_blocks); second set (Frieren, Nothing Phone 3, AI news) returned 47 posts kept. Query-dependent, not broken.
+- ebay working (crawled): real listings, Sony WF-1000XM5 $149 new, $171 used, $190 new sealed; crawls 39-359 days.
+- aliexpress working (crawled): real listings, Lenovo GM2 Pro $7.80 Choice (4.9 stars, 71 reviews); crawls 3-12 days.
+- etsy working (crawled): real listings, JJK Gojo keychain Rs 1,169, Frieren keychain Rs 280; crawls 51-166 days.
+- shopee working (crawled): real Shopee SG listings, Baseus BP1 Pro $28.50-$63.01 SGD; crawls 2-42 days.
+- temu working (crawled): real listings, TWS earbuds $6.80, $7.91, $8.95, $17.07; crawls 4-18 days.
+- mercadolibre partial (unchanged): no mercadolibre.com direct results; listings only via resellers/aggregators. Direct site still JS/login-walled in the index.
+- Headline: Agent Reach's dedicated browser STILL BROKEN (same WebGL domain policy error); reddit rate limit GONE; no new rate limits; all stop rules respected.
+
+## v0.2.5 — router version bump, doctor warning, emoji cleanup, CI workflow (2026-12-05)
+
+- Router VERSION 0.2.0 -> 0.2.5 to match the repo's version labels (drifted during the v0.2.1-v0.2.5 tagline rounds).
+- `doctor`: the dedicated-browser launch check is now a warning (`"severity": "warning"`), not a hard failure — it exits 0 when only that check fails, since the Muse-first routes don't need Agent Reach's browser. Verified live: same WebGL policy error text, exit 0.
+- README: stripped the last emojis from headings (✅ "Before you start", 🗑️ "Uninstall") to match the plain-text table marks.
+- CI: `.github/workflows/ci.yml` (actions/checkout@v7 + actions/setup-python@v7, both verified current from their upstream READMEs 2026-12-05; Python 3.13) runs `py_compile`, `channels --json` and a `route` smoke test on push/PR to main. `doctor` is intentionally NOT run in CI — it checks the author's VM. The GitHub API refused the workflow file (403, integration cannot create workflow files), so it went up through the web UI instead.

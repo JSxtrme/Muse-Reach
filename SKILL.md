@@ -112,3 +112,11 @@ Agent Reach never had any of these. All of them route through Muse tools only; `
 - threads unproven: social.search (threads) returned 0 posts for 3 queries on 2026-11-12. Not conclusively broken — may be query-dependent — but no result obtained yet.
 - Not added, on purpose: wechat (~1.4B users) is login-walled with no public web path; whatsapp (~3B) is messaging, not searchable; taobao/jd are China-only and login-walled.
 - Router is now v0.2.0 with 30 channels. The route output key for shopping channels is now `shopping_rule` (was `amazon_rule`), covering all 8 shopping channels.
+
+## Retest, verified 2026-12-05 (~23:06–23:15 IST)
+
+- All 30 channels re-tested fresh. Only one verdict changed: threads went from unproven to **working** — social.search returned 47 posts (Frieren, Nothing Phone 3, AI news). It is query-dependent: one query set (Minecraft, AMV, tech gadgets) still returned 0, so try different queries.
+- youtube and bilibili slipped working → **partial** this run: yt-dlp search and bilibili hot both hit agent-reach's 30s backend timeout (slow, not blocked). The search index still returns real content for both, so they are partial, not broken.
+- Reddit's 429 rate limit is **gone** (no 429 anywhere this run) — but the agent-reach reddit backend now fails on the still-broken dedicated browser instead, and Muse search is still patchy for direct reddit.com posts.
+- Agent Reach's dedicated browser is **still broken** (same `Hatch WebGL domain policy` error). `doctor` now reports it as a warning instead of failing — the Muse-first routes don't need that browser.
+- Router is now v0.2.5; all 30 channel statuses in `muse-reach.py` carry the Dec 5 evidence. Full per-channel results are in TEST-REPORT.md.

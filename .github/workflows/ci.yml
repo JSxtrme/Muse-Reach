@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  router:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Compile router
+        run: python -m py_compile muse-reach.py
+      - name: List channels
+        run: python muse-reach.py channels --json
+      - name: Route smoke test (no network, routing only)
+        run: python muse-reach.py route youtube search "test" --json
+# NOTE: `doctor` is intentionally not run here. It is local checks for the
+# author's VM (agent-reach binary, chrome wrapper, yt-dlp config) and would
+# fail on a stock GitHub runner, which is expected, not a bug.

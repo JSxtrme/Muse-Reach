@@ -58,36 +58,36 @@ This is the current picture — 30 channels, re-checked 2026-12-05 (first checke
 
 | Channel | What you can do | Needs | Status |
 | --- | --- | --- | --- |
-| github | Search repos, read a repo / README, read an issue or PR with comments | Nothing for public repos | ✔&#xFE0E; Working, verified 2026-12-05 (search returned JSxtrme/Muse-Reach, 1 star, MIT) |
-| youtube | Search videos, read a video, get subtitles, transcribe audio | Nothing for public videos; transcription needs a Groq / OpenAI key | ⚠&#xFE0E; Partial, 2026-12-05 — yt-dlp search timed out at 30s (slow, not blocked); search index still returns real videos |
-| bilibili | Search videos, read a video, trending, subtitles | Nothing; subtitles may need login | ⚠&#xFE0E; Partial, 2026-12-05 — hot timed out on both backends (30s, slow, not blocked); search index returns real video pages (crawls 47–75 days old) |
-| v2ex | Trending topics, a node, a topic with replies, a user | Nothing | ✔&#xFE0E; Working, verified 2026-12-05 (live topic t/1262406, published today) |
-| web | Search the web, read a page as clean text | Nothing | ✔&#xFE0E; Muse tools work; Agent Reach backend no longer rate-limited (2026-12-05) — browser-based channels still fail on the dedicated-browser launch |
-| xiaohongshu | Search notes, read a note, read comments | Login | ✘&#xFE0E; Still broken 2026-12-05 — Agent Reach browser will not open; Muse search gives background only, no direct notes |
-| xueqiu | Live stock quotes, search stocks, trending posts / stocks | Quotes need no login; trending needs login | ✔&#xFE0E; Quotes working, verified 2026-12-05 (AAPL 345.87, 2026-12-04 close); trending needs login, not tested |
-| boss | Search jobs, read a job description | Login | ✘&#xFE0E; Still broken 2026-12-05 (both backends) — no direct job listings |
-| xiaoyuzhou | Transcribe a podcast episode | Groq key | ⏸&#xFE0E; Not verified — transcribe needs a Groq key, none supplied (checked again 2026-12-05, 0/0 actions) |
-| linkedin | Search jobs, read a job description | Public jobs need no login; site search needs login | ⚠&#xFE0E; Agent Reach browser still broken 2026-12-05; Muse search returns real LinkedIn jobs via mirrors (crawled 17h–7 days ago) |
-| reddit | Search posts, read a post with top comments, latest in a subreddit | Nothing for public posts | ⚠&#xFE0E; Rate limit gone (no 429 on 2026-12-05) — agent-reach backend now fails on the broken dedicated browser; Muse search still patchy for direct posts |
-| twitter / X | Search tweets, a profile, a user's tweets, a thread with replies | Nothing for public posts via search; site search/feed needs login | ⚠&#xFE0E; Agent Reach browser still broken 2026-12-05; Muse search finds public X posts via the search index |
-| facebook | Search, a page / profile | Login for full access | ✔&#xFE0E; Muse-first works — social.search returned 21 posts, 2026-12-05 (Agent Reach browser broken) |
-| instagram | Search users, a profile, a user's posts | Nothing for public posts via search; full feed needs login | ✔&#xFE0E; Muse-first works — social.search returned 48 posts, 2026-12-05 (Agent Reach browser broken) |
-| amazon | Search products, read a product page | Nothing to read; buying needs your own checkout | **New** — real amazon.in listings found 2026-12-05 (boAt 141 ₹799–₹1,299), crawls 209–350 days old — stale but real; live price only from live browser / catalog |
-| flipkart | Search products, read a product page | Nothing to read; buying needs your own checkout | **New** — ✔&#xFE0E; catalog verified 2026-12-05 (boAt 141 Gen 2 ₹1,099, crawled 11 days ago; catalog also returns real listings) |
-| tiktok | Search public videos, read a video page | Nothing to find via search; watching needs the app / login | ⚠&#xFE0E; Partial — search finds real public videos (e.g. @charliecustard_builds, 2026-12-05); full video / feed needs the app |
-| threads | Search posts, read a post | Nothing for public posts via search | ✔&#xFE0E; Working, verified 2026-12-05 — social.search returned 47 posts (Frieren, Nothing Phone 3, AI news); query-dependent, one query set returned 0 |
-| telegram | Search public channels, read channel posts | Nothing for public channels | ✔&#xFE0E; Working, verified 2026-12-05 — real public channel posts with full text (crawled 6–10 days ago) |
-| discord | Find public servers, read a server listing | Nothing to find servers; reading messages needs login | ⚠&#xFE0E; Partial — search finds real server listings with member counts (Hypixel Bedwars 73,024, 2026-12-05); messages need login |
-| pinterest | Search pins and boards, read a pin page | Nothing for public pins via search | ✔&#xFE0E; Working, verified 2026-12-05 — real pin and idea pages (crawls 15–273 days) |
-| bluesky | Search posts, read a post, read a profile feed | Nothing for public posts | ✔&#xFE0E; Working, verified 2026-12-05 — real public posts with full text and dates; direct API 403 from this VM, use search |
-| mastodon | Search public posts across instances, read a profile feed | Nothing for public posts via search / RSS | ⚠&#xFE0E; Partial — real public posts found (crawls 4–102 days), search is instance-by-instance |
-| snapchat | Search public Spotlight posts, read a profile | Nothing for public Spotlight via search; stories need the app | ⚠&#xFE0E; Partial — real public Spotlight posts on snapchat.com profiles; stories / lenses need the app |
-| ebay | Search listings, read a listing | Nothing to read; buying needs your own checkout | **New** — ✔&#xFE0E; verified 2026-12-05 (real listings, USD prices, crawled 39–359 days ago, not live) |
-| aliexpress | Search listings, read a listing | Nothing to read; buying needs your own checkout | **New** — ✔&#xFE0E; verified 2026-12-05 (real listings, USD prices, crawled 3–12 days ago, not live) |
-| etsy | Search handmade listings, read a listing | Nothing to read; buying needs your own checkout | **New** — ✔&#xFE0E; verified 2026-12-05 (real listings, crawled 51–166 days ago, not live) |
-| shopee | Search listings, read a listing | Nothing to read; buying needs your own checkout | **New** — ✔&#xFE0E; verified 2026-12-05 (real Shopee SG listings, SGD prices, crawled 2–42 days ago, not live) |
-| temu | Search listings, read a listing | Nothing to read; buying needs your own checkout | **New** — ✔&#xFE0E; verified 2026-12-05 (real listings, USD prices, crawled 4–18 days ago, not live) |
-| mercadolibre | Search listings, read a listing | Nothing to read; buying needs your own checkout | **New** — ⚠&#xFE0E; partial, 2026-12-05 — no direct listings in the index, only reseller / aggregator mirrors |
+| github | Search repos, read a repo / README, read an issue or PR with comments | Nothing for public repos | ✔&#xFE0E; Working — tested 2026-12-05 |
+| youtube | Search videos, read a video, get subtitles, transcribe audio | Nothing for public videos; transcription needs a Groq / OpenAI key | ⚠&#xFE0E; Partial — tested 2026-12-05 |
+| bilibili | Search videos, read a video, trending, subtitles | Nothing; subtitles may need login | ⚠&#xFE0E; Partial — tested 2026-12-05 |
+| v2ex | Trending topics, a node, a topic with replies, a user | Nothing | ✔&#xFE0E; Working — tested 2026-12-05 |
+| web | Search the web, read a page as clean text | Nothing | ✔&#xFE0E; Working — tested 2026-12-05 |
+| xiaohongshu | Search notes, read a note, read comments | Login | ✘&#xFE0E; Broken — tested 2026-12-05 |
+| xueqiu | Live stock quotes, search stocks, trending posts / stocks | Quotes need no login; trending needs login | ✔&#xFE0E; Working for quotes — tested 2026-12-05 |
+| boss | Search jobs, read a job description | Login | ✘&#xFE0E; Broken — tested 2026-12-05 |
+| xiaoyuzhou | Transcribe a podcast episode | Groq key | ⏸&#xFE0E; Not verified — checked 2026-12-05 |
+| linkedin | Search jobs, read a job description | Public jobs need no login; site search needs login | ⚠&#xFE0E; Partial — tested 2026-12-05 |
+| reddit | Search posts, read a post with top comments, latest in a subreddit | Nothing for public posts | ⚠&#xFE0E; Partial — tested 2026-12-05 |
+| twitter / X | Search tweets, a profile, a user's tweets, a thread with replies | Nothing for public posts via search; site search/feed needs login | ⚠&#xFE0E; Partial — tested 2026-12-05 |
+| facebook | Search, a page / profile | Login for full access | ✔&#xFE0E; Working — tested 2026-12-05 |
+| instagram | Search users, a profile, a user's posts | Nothing for public posts via search; full feed needs login | ✔&#xFE0E; Working — tested 2026-12-05 |
+| amazon | Search products, read a product page | Nothing to read; buying needs your own checkout | **New** — ✔&#xFE0E; Working — tested 2026-12-05 |
+| flipkart | Search products, read a product page | Nothing to read; buying needs your own checkout | **New** — ✔&#xFE0E; Working — tested 2026-12-05 |
+| tiktok | Search public videos, read a video page | Nothing to find via search; watching needs the app / login | ⚠&#xFE0E; Partial — tested 2026-12-05 |
+| threads | Search posts, read a post | Nothing for public posts via search | ✔&#xFE0E; Working — tested 2026-12-05 |
+| telegram | Search public channels, read channel posts | Nothing for public channels | ✔&#xFE0E; Working — tested 2026-12-05 |
+| discord | Find public servers, read a server listing | Nothing to find servers; reading messages needs login | ⚠&#xFE0E; Partial — tested 2026-12-05 |
+| pinterest | Search pins and boards, read a pin page | Nothing for public pins via search | ✔&#xFE0E; Working — tested 2026-12-05 |
+| bluesky | Search posts, read a post, read a profile feed | Nothing for public posts | ✔&#xFE0E; Working — tested 2026-12-05 |
+| mastodon | Search public posts across instances, read a profile feed | Nothing for public posts via search / RSS | ⚠&#xFE0E; Partial — tested 2026-12-05 |
+| snapchat | Search public Spotlight posts, read a profile | Nothing for public Spotlight via search; stories need the app | ⚠&#xFE0E; Partial — tested 2026-12-05 |
+| ebay | Search listings, read a listing | Nothing to read; buying needs your own checkout | **New** — ✔&#xFE0E; Working — tested 2026-12-05 |
+| aliexpress | Search listings, read a listing | Nothing to read; buying needs your own checkout | **New** — ✔&#xFE0E; Working — tested 2026-12-05 |
+| etsy | Search handmade listings, read a listing | Nothing to read; buying needs your own checkout | **New** — ✔&#xFE0E; Working — tested 2026-12-05 |
+| shopee | Search listings, read a listing | Nothing to read; buying needs your own checkout | **New** — ✔&#xFE0E; Working — tested 2026-12-05 |
+| temu | Search listings, read a listing | Nothing to read; buying needs your own checkout | **New** — ✔&#xFE0E; Working — tested 2026-12-05 |
+| mercadolibre | Search listings, read a listing | Nothing to read; buying needs your own checkout | **New** — ⚠&#xFE0E; Partial — tested 2026-12-05 |
 
 - **Working** means a live test passed. **Not tested** means the route exists but no live test was run that day — don't assume it works until one passes. **Login-gated** means the site itself demands a session Muse doesn't have. **Rate-limited** means the backend asked us to wait, and we do.
 

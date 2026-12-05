@@ -162,8 +162,8 @@ A platform changing its layout or blocking a tool is normal. When it happens, on
 
 ### What the router will and won't do
 
-- `route <channel> <action> <query>` prints the route as JSON and fetches nothing. Safe to run any time.
-- `exec` runs only the safe read-only backends — YouTube, GitHub, Bilibili, V2EX — through Agent Reach.
+- `route <channel> <action> <query>` prints the route as plain text (JSON with `--json`) and fetches nothing. Safe to run any time.
+- `exec` runs only the safe read-only backends — YouTube, GitHub, Bilibili, V2EX, plus Xueqiu `quote` — through Agent Reach.
 - `exec` **refuses** Amazon, Flipkart, Reddit, and web. Those must go through Muse's own tools, because direct fetching there is bot-blocked or rate-limited. Refusing is a feature, not a missing feature.
 - `doctor` runs local checks only. It never hits the network and never re-tests a rate-limited channel.
 

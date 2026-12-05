@@ -9,10 +9,10 @@ Read-only search and reading for Muse. One router for every site Agent Reach cov
 
 ## How to use
 
-- Run `python3 ~/workspace/muse-reach/muse-reach.py route <channel> <action> <query-or-url>` before fetching anything. It prints the route in order as JSON. Follow that order.
+- Run `python3 ~/workspace/muse-reach/muse-reach.py route <channel> <action> <query-or-url>` before fetching anything. It prints the route in order as plain text by default (JSON with `--json`). Follow that order.
 - Run `python3 ~/workspace/muse-reach/muse-reach.py channels` to list every channel, its actions and its honest status. Run `doctor` for cheap local checks only. Doctor never hits the network and never re-tests a rate-limited channel.
 - The router itself never scrapes and never fetches pages. It only tells you which Muse tool or CLI to use. Fetch with that tool.
-- `exec` runs only the safe read-only backends (youtube, github, bilibili, v2ex) through `agent-reach`. It refuses amazon, flipkart, reddit, web, and all 14 Muse-first-only channels (tiktok, threads, telegram, discord, pinterest, bluesky, mastodon, snapchat, ebay, aliexpress, etsy, shopee, temu, mercadolibre) — those have no agent-reach backend. For those, follow the printed route with Muse tools instead.
+- `exec` runs only the safe read-only backends (youtube, github, bilibili, v2ex, plus xueqiu `quote` — the one xueqiu action that needs no login) through `agent-reach`. It refuses amazon, flipkart, reddit, web, and all 14 Muse-first-only channels (tiktok, threads, telegram, discord, pinterest, bluesky, mastodon, snapchat, ebay, aliexpress, etsy, shopee, temu, mercadolibre) — those have no agent-reach backend. For those, follow the printed route with Muse tools instead.
 
 ## Route order, every channel
 
@@ -120,3 +120,4 @@ Agent Reach never had any of these. All of them route through Muse tools only; `
 - Reddit's 429 rate limit is **gone** (no 429 anywhere this run) — but the agent-reach reddit backend now fails on the still-broken dedicated browser instead, and Muse search is still patchy for direct reddit.com posts.
 - Agent Reach's dedicated browser is **still broken** (same `Hatch WebGL domain policy` error). `doctor` now reports it as a warning instead of failing — the Muse-first routes don't need that browser.
 - Router is now v0.2.5; all 30 channel statuses in `muse-reach.py` carry the Dec 5 evidence. Full per-channel results are in TEST-REPORT.md.
+- Router is now v0.2.6 (logic fixes, 2026-12-05): refuse messages no longer cite the dead Nov 12 rate limit; `exec` exits 5 when the backend reports failure (was 0); one shared `--limit` parser (1-50) for `route` and `exec`; output is human-readable by default, `--json` keeps the machine output; `exec xueqiu quote` is allowed (no login, no `--limit` flag — the CLI rejects it).

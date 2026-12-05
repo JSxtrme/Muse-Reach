@@ -13,9 +13,10 @@ Usage:
     muse-reach.py exec <channel> <action> <query-or-url> [--limit N]
 
 `exec` runs only the safe read-only backends (agent-reach youtube/github/
-bilibili/v2ex). It refuses amazon, flipkart, reddit and web: those must go
-through Muse's own tools (Meta Catalog, live browser, browser.search),
-because direct fetching is blocked or rate-limited there. See SKILL.md.
+bilibili/v2ex, plus xueqiu quote — the one xueqiu action that needs no login).
+It refuses amazon, flipkart, reddit and web: those must go through Muse's
+own tools (Meta Catalog, live browser, browser.search), because direct
+fetching is blocked or rate-limited there. See SKILL.md.
 Stdlib only, no new dependencies.
 """
 
@@ -25,7 +26,7 @@ import shutil
 import subprocess
 import sys
 
-VERSION = "0.2.5"
+VERSION = "0.2.6"
 
 # channel -> {muse_first, fallback, login, status, actions}
 CHANNELS = {
@@ -243,17 +244,22 @@ CHANNELS = {
 
 # Channels `exec` is allowed to run, and the agent-reach action it maps to.
 EXEC_ALLOW = {"youtube", "github", "bilibili", "v2ex"}
+# Extra per-channel actions allowed beyond EXEC_ALLOW (read-only, no login).
+EXEC_ALLOW_ACTIONS = {"xueqiu": {"quote"}}
+# (channel, action) pairs whose agent-reach CLI takes no --limit flag.
+# xueqiu quote rejects it: "unrecognized arguments: --limit 5" (verified).
+EXEC_NO_LIMIT = {("xueqiu", "quote")}
 
 # Actions that take no query (e.g. `hot` lists). exec allows 2 args for these.
-NO_QUERY_ACTIONS = {"hot"}
+NO_QUERY_ACTIONS = {"hot", "hot_posts", "hot_stocks"}
 # Channels that must never be fetched by this script.
 EXEC_REFUSE = {
     "amazon": "use the Shopping skill: Meta Catalog + live browser product search. Direct fetching is bot-blocked.",
     "flipkart": "use the Shopping skill: Meta Catalog + live browser product search. Direct fetching is bot-blocked.",
-    "reddit": "rate-limited 2026-11-12 (HTTP 429). Use browser.search / social.search; do not retry the agent-reach backend today.",
-    "web": "rate-limited 2026-11-12. Use browser.search / browser.open; do not retry the agent-reach backend today.",
+    "reddit": "agent-reach backend is broken on this VM (dedicated browser will not open). Use browser.search / social.search; user screenshots as last resort.",
+    "web": "agent-reach web (Exa/Jina) is a last-resort fallback only. Use browser.search / browser.open.",
     "tiktok": "no agent-reach backend. Use browser.search (site:tiktok.com); full video/feed needs the app or login.",
-    "threads": "no agent-reach backend. Use social.search (threads); 0 posts returned 2026-11-12, unproven.",
+    "threads": "no agent-reach backend. Use social.search (threads); query-dependent — try different queries if one set returns 0.",
     "telegram": "no agent-reach backend. Use browser.search (site:t.me) / browser.open on t.me/s/ web-view URLs.",
     "discord": "no agent-reach backend. Use browser.search for public server listings; messages need a Discord login.",
     "pinterest": "no agent-reach backend. Use browser.search (site:pinterest.com).",
@@ -274,10 +280,75 @@ STOP_CODES = ["RATE_LIMITED", "PLATFORM_BLOCKED", "NEED_LOGIN", "BUSY"]
 
 
 def _out(obj, as_json):
+    # --json keeps the exact machine output; without it the human printers
+    # below are used instead. Both paths carry the same facts.
+    print(json.dumps(obj, indent=2, ensure_ascii=False))
+
+
+def _fail(error, as_json, prefix="error", extra=None):
+    """Print an error: JSON with --json, one plain line otherwise."""
     if as_json:
-        print(json.dumps(obj, indent=2, ensure_ascii=False))
+        obj = {"ok": False}
+        if extra:
+            obj.update(extra)
+        obj["error"] = error
+        print(json.dumps(obj, indent=2))
     else:
-        print(json.dumps(obj, indent=2, ensure_ascii=False))
+        print(f"{prefix}: {error.get('message', error)}")
+
+
+def _human_channels(table):
+    print(f"muse-reach {VERSION} — {len(table)} channels")
+    w = max(len(c["channel"]) for c in table)
+    aw = max(len(", ".join(c["actions"])) for c in table)
+    for c in table:
+        status = c["status"]
+        if len(status) > 100:
+            status = status[:97] + "..."
+        print(f"{c['channel']:<{w}}  {', '.join(c['actions']):<{aw}}  {status}")
+
+
+def _human_route(r):
+    if not r.get("ok"):
+        print(f"error: {r['error']['message']}")
+        return
+    print(f"{r['channel']} {r['action']} {r['query']!r} (limit {r['limit']})")
+    for i, step in enumerate(r["route_in_order"], 1):
+        print(f"  {i}. {step}")
+    print(f"  status: {r['status']}")
+    print(f"  login: {r['login']}")
+    if "shopping_rule" in r:
+        print(f"  shopping: {r['shopping_rule']}")
+
+
+def _human_doctor(d):
+    print(f"doctor: {'ok' if d['ok'] else 'FAILED'}")
+    for c in d["checks"]:
+        mark = "ok  " if c["ok"] else ("WARN" if c.get("severity") == "warning" else "FAIL")
+        line = f"  {mark}  {c['check']}"
+        if c.get("path"):
+            line += f" ({c['path']})"
+        if not c["ok"] and c.get("detail"):
+            line += f" — {c['detail']}"
+        print(line)
+
+
+def _parse_limit(args, as_json):
+    """Pull --limit N out of args (1-50). Returns (limit, remaining args).
+    On bad input prints a BAD_INPUT error and returns (None, args)."""
+    limit = 5
+    if "--limit" in args:
+        i = args.index("--limit")
+        try:
+            limit = int(args[i + 1])
+            if limit < 1 or limit > 50:
+                raise ValueError
+        except (IndexError, ValueError):
+            _fail({"code": "BAD_INPUT",
+                   "message": "--limit needs an integer 1-50"}, as_json)
+            return None, args
+        del args[i:i + 2]
+    return limit, args
 
 
 def cmd_channels(args):
@@ -285,7 +356,10 @@ def cmd_channels(args):
     table = [
         {"channel": name, **info} for name, info in CHANNELS.items()
     ]
-    _out({"version": VERSION, "channels": table}, as_json)
+    if as_json:
+        _out({"version": VERSION, "channels": table}, as_json)
+    else:
+        _human_channels(table)
     return 0
 
 
@@ -343,13 +417,17 @@ def cmd_doctor(args):
         _chrome_launch_check(),
     ]
     ok = all(c["ok"] for c in checks if c.get("severity") != "warning")
-    _out({
+    result = {
         "version": VERSION,
         "ok": ok,
         "note": "Local checks only. Live channel status is in `channels`; a channel marked RATE_LIMITED must not be re-tested until its pause expires. The dedicated-browser launch is a warning only — it failing does not fail doctor, because the Muse-first routes do not need Agent Reach's browser.",
         "checks": checks,
         "stop_codes": STOP_CODES,
-    }, as_json)
+    }
+    if as_json:
+        _out(result, as_json)
+    else:
+        _human_doctor(result)
     return 0 if ok else 1
 
 
@@ -397,76 +475,83 @@ def route(channel, action, query, limit):
 def cmd_route(args):
     as_json = "--json" in args
     args = [a for a in args if a != "--json"]
-    limit = 5
-    if "--limit" in args:
-        i = args.index("--limit")
-        try:
-            limit = int(args[i + 1])
-            if limit < 1 or limit > 50:
-                raise ValueError
-        except (IndexError, ValueError):
-            print(json.dumps({"ok": False, "error": {"code": "BAD_INPUT",
-                             "message": "--limit needs an integer 1-50"}}))
-            return 2
-        del args[i:i + 2]
+    limit, args = _parse_limit(args, as_json)
+    if limit is None:
+        return 2
     if len(args) < 3:
-        print(json.dumps({"ok": False, "error": {"code": "BAD_INPUT",
-                         "message": "usage: muse-reach.py route <channel> <action> <query-or-url> [--limit N]"}}))
+        _fail({"code": "BAD_INPUT",
+               "message": "usage: muse-reach.py route <channel> <action> <query-or-url> [--limit N]"}, as_json)
         return 2
     channel, action = args[0], args[1]
     query = " ".join(args[2:])
-    _out(route(channel, action, query, limit), as_json)
-    return 0
+    result = route(channel, action, query, limit)
+    if as_json:
+        _out(result, as_json)
+    else:
+        _human_route(result)
+    return 0 if result["ok"] else 2
 
 
 def cmd_exec(args):
     """Run a safe read-only backend. Refuses blocked / rate-limited channels."""
-    limit = 5
-    if "--limit" in args:
-        i = args.index("--limit")
-        try:
-            limit = int(args[i + 1])
-        except (IndexError, ValueError):
-            print(json.dumps({"ok": False, "error": {"code": "BAD_INPUT",
-                             "message": "--limit needs an integer"}}))
-            return 2
-        del args[i:i + 2]
+    as_json = "--json" in args
+    args = [a for a in args if a != "--json"]
+    limit, args = _parse_limit(args, as_json)
+    if limit is None:
+        return 2
     if len(args) < 3 and not (len(args) == 2 and args[1] in NO_QUERY_ACTIONS):
-        print(json.dumps({"ok": False, "error": {"code": "BAD_INPUT",
-                         "message": "usage: muse-reach.py exec <channel> <action> <query-or-url> [--limit N] (no query needed for: hot)"}}))
+        _fail({"code": "BAD_INPUT",
+               "message": "usage: muse-reach.py exec <channel> <action> <query-or-url> [--limit N] (no query needed for: hot)"}, as_json)
         return 2
     channel, action = args[0], args[1]
     query = " ".join(args[2:])
     if channel in EXEC_REFUSE:
-        print(json.dumps({"ok": False, "channel": channel, "error": {
-            "code": "REFUSED", "message": EXEC_REFUSE[channel]}}, indent=2))
+        _fail({"code": "REFUSED", "message": EXEC_REFUSE[channel]}, as_json,
+              prefix="refused", extra={"channel": channel})
         return 3
-    if channel not in EXEC_ALLOW:
-        print(json.dumps({"ok": False, "channel": channel, "error": {
-            "code": "REFUSED",
-            "message": f"exec only supports {sorted(EXEC_ALLOW)}; for {channel} follow the route printed by `route` instead."}}, indent=2))
+    allowed = channel in EXEC_ALLOW or action in EXEC_ALLOW_ACTIONS.get(channel, set())
+    if not allowed:
+        _fail({"code": "REFUSED",
+               "message": f"exec supports {sorted(EXEC_ALLOW)} plus xueqiu quote; for {channel} follow the route printed by `route` instead."}, as_json,
+              prefix="refused", extra={"channel": channel})
         return 3
     decision = route(channel, action, query, limit)
     if not decision["ok"]:
-        print(json.dumps(decision, indent=2))
+        _fail(decision["error"], as_json)
         return 2
     agent_reach = shutil.which("agent-reach") or os.path.expanduser("~/.local/bin/agent-reach")
     if not os.path.exists(agent_reach):
-        print(json.dumps({"ok": False, "error": {"code": "NEED_SETUP",
-                         "message": "agent-reach binary not found; add ~/.local/bin to PATH"}}))
+        _fail({"code": "NEED_SETUP",
+               "message": "agent-reach binary not found; add ~/.local/bin to PATH"}, as_json)
         return 2
     # No shell=True, allowlisted channel/action only, bounded timeout.
     # No-query actions (hot) get no query argument at all - passing "" breaks the CLI.
-    cmd = [agent_reach, channel, action] + ([query] if query else []) + ["--limit", str(limit)]
+    # Some CLIs take no --limit flag at all (xueqiu quote rejects it) - skip it there.
+    cmd = [agent_reach, channel, action] + ([query] if query else [])
+    if (channel, action) not in EXEC_NO_LIMIT:
+        cmd += ["--limit", str(limit)]
     try:
         proc = subprocess.run(cmd, capture_output=True, text=True, timeout=90)
     except subprocess.TimeoutExpired:
-        print(json.dumps({"ok": False, "error": {"code": "TIMEOUT",
-                         "message": "backend timed out after 90s; do not loop-retry"}}))
+        _fail({"code": "TIMEOUT",
+               "message": "backend timed out after 90s; do not loop-retry"}, as_json)
         return 4
     out = proc.stdout.strip() or proc.stderr.strip()
-    print(out if out else json.dumps({"ok": False, "error": {"code": "UPSTREAM_BROKEN",
-                                     "message": "backend returned no output"}}))
+    if not out:
+        _fail({"code": "UPSTREAM_BROKEN",
+               "message": "backend returned no output"}, as_json)
+        return 5
+    print(out)
+    # A backend that reports failure must not exit 0: scripts and CI cannot
+    # tell it failed otherwise. agent-reach reports {"ok": false, ...}.
+    if proc.returncode != 0:
+        return 5
+    try:
+        parsed = json.loads(out)
+    except ValueError:
+        parsed = None
+    if isinstance(parsed, dict) and parsed.get("ok") is False:
+        return 5
     return 0
 
 

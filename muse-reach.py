@@ -26,7 +26,7 @@ import shutil
 import subprocess
 import sys
 
-VERSION = "0.2.6"
+VERSION = "0.2.7"
 
 # channel -> {muse_first, fallback, login, status, actions}
 CHANNELS = {
@@ -110,21 +110,21 @@ CHANNELS = {
     "twitter": {
         "muse_first": "social.search, then browser.search",
         "fallback": "agent-reach twitter search|profile|tweets|thread (opencli)",
-        "login": "LOGIN-GATED (no x.com session, no ct0 cookie); profile header only via web reader",
+        "login": "nothing for public posts via search index; site search/feed login-gated (no x.com session, no ct0 cookie)",
         "status": "agent-reach browser BROKEN, still 2026-12-05 (opencli: browser closed). Muse-first works partially: browser.search finds public X posts via the search index; direct x.com feed still login-gated.",
         "actions": ["search", "profile", "tweets", "thread"],
     },
     "facebook": {
-        "muse_first": "Facebook connector (facebook-cli)",
+        "muse_first": "social.search, then Facebook connector (facebook-cli, needs a linked account)",
         "fallback": "agent-reach facebook search|profile --backend public-web",
-        "login": "login required for full access; user logs in themselves",
+        "login": "nothing for public posts via search; full feed and account actions need a linked account",
         "status": "agent-reach browser BROKEN, still 2026-12-05 (opencli: browser closed). Muse-first WORKS: social.search returned 21 Facebook posts, 2026-12-05.",
         "actions": ["search", "profile"],
     },
     "instagram": {
-        "muse_first": "Instagram connector (instagram-cli)",
+        "muse_first": "social.search, then Instagram connector (instagram-cli, needs a linked account)",
         "fallback": "agent-reach instagram search|profile|posts (opencli)",
-        "login": "LOGIN-GATED",
+        "login": "nothing for public posts via search; full feed/stories need login",
         "status": "agent-reach browser BROKEN, still 2026-12-05 (opencli: browser closed, all 3 actions). Muse-first WORKS: social.search returned 48 Instagram posts, 2026-12-05.",
         "actions": ["search", "profile", "posts"],
     },

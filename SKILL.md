@@ -30,8 +30,8 @@ Muse-native first, Agent Reach only as fallback. Public content first with Muse'
 - linkedin: `browser.search` for public job pages first, then `agent-reach linkedin jobs|read`. Site search is login-gated.
 - reddit: `browser.search`, then `social.search`, then screenshots the user sends. Fallback is `agent-reach reddit search|read|subreddit --backend public-web`. Public posts need no login.
 - twitter: `social.search`, then `browser.search`. Fallback is `agent-reach twitter search|profile|tweets|thread`. Site search is login-gated, no x.com session means no tweet feed. A specific x.com link through the web reader returns the profile header only.
-- facebook: Facebook connector (`facebook-cli`) first, then `agent-reach facebook search|profile --backend public-web`. Login required for full access.
-- instagram: Instagram connector (`instagram-cli`) first, then `agent-reach instagram search|profile|posts`. Login-gated, and broken on test 2026-10-27.
+- facebook: social.search first (21 public posts, 2026-12-05), no login for public posts; the Facebook connector (`facebook-cli`) is for account actions and needs a linked account (none linked as of 2026-12-06). Full feed needs login. Agent-reach fallback is broken (dedicated browser won't open).
+- instagram: social.search first (48 public posts, 2026-12-05), no login for public posts; the Instagram connector (`instagram-cli`) is for account actions and needs a linked account (none linked as of 2026-12-06). Full feed/stories need login. Agent-reach path broken (dedicated browser won't open).
 - amazon: Shopping skill first. Meta Catalog search plus a live browser product search for the live price. See the shopping section below. Agent Reach never had this channel.
 - flipkart: same route as amazon. Agent Reach never had this channel.
 - tiktok: `browser.search` (site:tiktok.com) for public videos. No agent-reach backend; full video/feed needs the app or login.
@@ -121,3 +121,4 @@ Agent Reach never had any of these. All of them route through Muse tools only; `
 - Agent Reach's dedicated browser is **still broken** (same `Hatch WebGL domain policy` error). `doctor` now reports it as a warning instead of failing — the Muse-first routes don't need that browser.
 - Router is now v0.2.5; all 30 channel statuses in `muse-reach.py` carry the Dec 5 evidence. Full per-channel results are in TEST-REPORT.md.
 - Router is now v0.2.6 (logic fixes, 2026-12-05): refuse messages no longer cite the dead Nov 12 rate limit; `exec` exits 5 when the backend reports failure (was 0); one shared `--limit` parser (1-50) for `route` and `exec`; output is human-readable by default, `--json` keeps the machine output; `exec xueqiu quote` is allowed (no login, no `--limit` flag — the CLI rejects it).
+- Router is now v0.2.7 (login-claim audit, 2026-12-06): the table said twitter and instagram need login while their own status cells said public posts work via search — fixed in the README, the router and the skill. Facebook and Instagram now route social.search first: no Facebook or Instagram account is linked (checked 2026-12-06), so the connector-first order was a dead first step.
